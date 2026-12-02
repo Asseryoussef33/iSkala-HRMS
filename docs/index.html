@@ -166,6 +166,25 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;colo
 .si-digits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.si-d{min-height:60px;min-width:0;padding:0;text-align:center;border-radius:12px;font:600 24px "IBM Plex Mono",ui-monospace,monospace}.si-d:focus{outline:0;border:2px solid var(--accent);box-shadow:0 0 0 4px #E3E7F6}
 .si-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}.si-link{font:inherit;font-weight:600;background:none;border:0;color:var(--accent);cursor:pointer;min-height:44px;padding:0}.si-link:disabled{color:var(--muted);cursor:default}
 @media(max-width:820px){.si-split{grid-template-columns:1fr;grid-template-rows:auto 1fr}.si-brand{padding:28px 24px 60px;gap:28px}.si-hero h1{font-size:30px;margin-bottom:8px}.si-hero p{font-size:15px}.si-pts,.si-foot{display:none}.si-main{background:#fff;margin-top:-32px;border-radius:24px 24px 0 0;position:relative;align-items:flex-start;padding:28px 24px}.si-box h2{font-size:24px}}
+
+.lp{position:relative;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#0B0E14;color:#fff;overflow:hidden}
+.lp::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 640px at 34% 36%,rgba(255,206,120,.20),rgba(255,206,120,.05) 45%,transparent 70%);opacity:0;transition:opacity .9s;pointer-events:none}
+.lp.on::before{opacity:1}
+.lp-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.2s;z-index:1}.lp.on .lp-dust{opacity:1}
+.lp-logo{position:absolute;top:28px;left:32px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;z-index:3;color:#fff}
+.lp-stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:80px 24px 40px}
+.lp-lamp{position:relative;width:300px;height:420px;transform:translateX(40px)}
+.lp-lamp svg{display:block;overflow:visible}
+.lp-cone,.lp-halo{opacity:0;transition:opacity .45s}.lp.on .lp-cone,.lp.on .lp-halo{opacity:1}
+.lp-bulb{fill:#2A2E37;transition:fill .2s}.lp.on .lp-bulb{fill:url(#lpBulb)}
+.lp-cord{position:absolute;left:175px;top:165px;width:44px;height:110px;background:transparent;border:0;border-radius:22px;cursor:grab;touch-action:none;padding:0}
+.lp-cord:active{cursor:grabbing}.lp-cord:focus-visible{outline:3px solid #FFD27A;outline-offset:2px}
+.lp-hint{margin:0;font-size:14px;color:rgba(255,255,255,.75);padding:8px 16px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.04)}
+.lp-card{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;padding:48px 24px}
+.lp-card .si-box{background:#fff;color:var(--ink);border-radius:20px;padding:36px 32px;box-shadow:0 30px 80px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(16px) scale(.98);transition:opacity .5s,transform .5s,visibility 0s .5s}
+.lp.on .lp-card .si-box{opacity:1;visibility:visible;transform:none;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 120px rgba(255,206,120,.22);transition:opacity .6s .2s,transform .6s .2s,visibility 0s}
+@media(max-width:820px){.lp{grid-template-columns:1fr;align-content:start}.lp-logo{top:20px;left:20px}.lp-stage{padding:72px 16px 0}.lp-lamp{transform:translateX(20px) scale(.68);margin:-62px 0 -70px}.lp-card{padding:12px 16px 40px;align-items:flex-start}.lp-card .si-box{padding:28px 22px}}
+@media(prefers-reduced-motion:reduce){.lp *,.lp::before{transition:none!important}}
 </style>
 </head>
 <body>
@@ -515,12 +534,36 @@ async function A(t){
  w(L,x("Holidays",head,e("section",{class:"hl-layout"},cal,e("div",{},...side))))}
 
 function SICHK(){let s2=e("span",{class:"si-tick","aria-hidden":"true"});s2.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';return s2}
-function j(t,n,s,top){return e("div",{class:"si-split"},
- e("section",{class:"si-brand"},e("span",{class:"si-ring","aria-hidden":"true"}),e("div",{class:"si-logo"},e("span",{class:"si-tile"},e("img",{src:LG,alt:""})),"iSkala HR"),
-  e("div",{class:"si-hero"},e("h1",{},"Welcome back, iSkalian."),e("p",{},"Your leave, WFH days, approvals and team in one place."),
-   e("ul",{class:"si-pts"},...["Request leave in seconds","See your balances live","Use /wfh straight from Slack"].map(x2=>e("li",{},SICHK(),x2)))),
-  e("span",{class:"si-foot"},"iSkala · Alexandria")),
- e("main",{class:"si-main"},e("div",{class:"si-box"},top||null,e("h2",{},t),e("p",{class:"muted",style:"margin:0 0 22px"},n),s)))}
+var LPON=!1;
+var LPSVG=`<svg viewBox="0 0 300 420" width="300" height="420" aria-hidden="true"><defs><radialGradient id="lpBulb"><stop offset="0" stop-color="#FFFBEB"/><stop offset="1" stop-color="#FFD27A"/></radialGradient><radialGradient id="lpHalo"><stop offset="0" stop-color="rgba(255,214,140,.55)"/><stop offset="1" stop-color="rgba(255,214,140,0)"/></radialGradient><linearGradient id="lpCone" gradientUnits="userSpaceOnUse" x1="195" y1="146" x2="596" y2="719"><stop offset="0" stop-color="rgba(255,214,140,.42)"/><stop offset=".55" stop-color="rgba(255,214,140,.10)"/><stop offset="1" stop-color="rgba(255,214,140,0)"/></linearGradient><linearGradient id="lpMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#454B58"/><stop offset="1" stop-color="#15181E"/></linearGradient></defs><polygon class="lp-cone" points="148,179 243,113 1022,563 304,1065" fill="url(#lpCone)"/><ellipse cx="110" cy="398" rx="82" ry="12" fill="#000" opacity=".5"/><ellipse cx="110" cy="388" rx="70" ry="12" fill="url(#lpMetal)" stroke="#C9A24A" stroke-width="2"/><line x1="110" y1="380" x2="70" y2="240" stroke="#2A2E37" stroke-width="8" stroke-linecap="round"/><line x1="70" y1="240" x2="170" y2="110" stroke="#2A2E37" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="379" r="9" fill="#D4A84B"/><circle cx="70" cy="240" r="10" fill="#D4A84B"/><circle cx="70" cy="240" r="4" fill="#15181E"/><circle class="lp-halo" cx="196" cy="150" r="120" fill="url(#lpHalo)"/><g transform="rotate(-35 170 110) translate(170 110)"><path d="M-20 -32 Q0 -50 20 -32 L58 44 Q0 60 -58 44 Z" fill="url(#lpMetal)" stroke="#0B0E14" stroke-width="1.5"/><ellipse class="lp-bulb" cx="0" cy="46" rx="48" ry="7"/><ellipse cx="0" cy="44" rx="58" ry="10" fill="none" stroke="#D4A84B" stroke-width="3"/><circle cx="0" cy="-34" r="6" fill="#D4A84B"/></g><line id="lp-line" x1="198" y1="152" x2="198" y2="240" stroke="#D4A84B" stroke-width="2"/><g id="lp-knob"><rect x="192" y="238" width="12" height="20" rx="6" fill="#D4A84B"/><rect x="195" y="242" width="3" height="10" rx="1.5" fill="#FFF3C9" opacity=".8"/></g></svg>`;
+function LPDUST(wrap,cv){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ let ctx=cv.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1),W=0,H2=0,raf=0;
+ let size=()=>{W=wrap.clientWidth;H2=wrap.clientHeight;cv.width=W*dpr;cv.height=H2*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+ let ps=[...Array(70)].map(()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.6,vx:(Math.random()-.5)*.00025,vy:-.0001-Math.random()*.00025,a:.15+Math.random()*.5}));
+ let loop=()=>{if(!wrap.isConnected){cancelAnimationFrame(raf);removeEventListener("resize",size);return}
+  if(wrap.classList.contains("on")){ctx.clearRect(0,0,W,H2);for(let q of ps){q.x+=q.vx;q.y+=q.vy;q.y<0&&(q.y=1,q.x=Math.random());q.x<0&&(q.x=1);q.x>1&&(q.x=0);ctx.beginPath();ctx.arc(q.x*W,q.y*H2,q.r,0,6.283);ctx.fillStyle=`rgba(255,226,170,${q.a})`;ctx.fill()}}
+  raf=requestAnimationFrame(loop)};
+ size();addEventListener("resize",size);raf=requestAnimationFrame(loop)}
+function LPWIRE(wrap,lamp,cord,hint,card){
+ let line=lamp.querySelector("#lp-line"),knob=lamp.querySelector("#lp-knob"),anim=0,y0=null,pull=0,moved=!1,skip=!1;
+ let set=y=>{line.setAttribute("y2",String(240+y));knob.setAttribute("transform",`translate(0 ${y})`)};
+ let label=()=>{hint.textContent=LPON?"Pull again to switch the light off":"Pull the cord to switch on the light";cord.setAttribute("aria-pressed",String(LPON));cord.setAttribute("aria-label",LPON?"Switch the lamp off":"Switch the lamp on to sign in");card.inert=!LPON};
+ let toggle=()=>{LPON=!LPON;wrap.classList.toggle("on",LPON);label();LPON&&setTimeout(()=>{let f2=card.querySelector("input");f2&&f2.focus()},500)};
+ let release=from=>{cancelAnimationFrame(anim);let t0=performance.now(),step=now=>{let k2=Math.min(1,(now-t0)/600);set(from*Math.exp(-5*k2)*Math.cos(k2*10));k2<1?anim=requestAnimationFrame(step):set(0)};anim=requestAnimationFrame(step)};
+ cord.addEventListener("pointerdown",ev=>{y0=ev.clientY;pull=0;moved=!1;cancelAnimationFrame(anim);cord.setPointerCapture(ev.pointerId)});
+ cord.addEventListener("pointermove",ev=>{if(y0==null)return;let d=Math.max(0,ev.clientY-y0);d>4&&(moved=!0);pull=70*(1-Math.exp(-d/70));set(pull)});
+ let up=()=>{if(y0==null)return;y0=null;if(moved){skip=!0;pull>26&&toggle();release(pull)}};
+ cord.addEventListener("pointerup",up);cord.addEventListener("pointercancel",up);
+ cord.addEventListener("click",()=>{if(skip){skip=!1;return}cancelAnimationFrame(anim);let t0=performance.now(),step=now=>{let k2=Math.min(1,(now-t0)/140);set(40*k2);k2<1?anim=requestAnimationFrame(step):(toggle(),release(40))};anim=requestAnimationFrame(step)});
+ label()}
+function j(t,n,s,top){
+ let lamp=e("div",{class:"lp-lamp"});lamp.innerHTML=LPSVG;
+ let cord=e("button",{type:"button",class:"lp-cord"}),hint=e("p",{class:"lp-hint","aria-live":"polite"});lamp.append(cord);
+ let card=e("main",{class:"lp-card"},e("div",{class:"si-box"},top||null,e("h2",{},t),e("p",{class:"muted",style:"margin:0 0 22px"},n),s));
+ let cv=e("canvas",{class:"lp-dust","aria-hidden":"true"});
+ let wrap=e("div",{class:"lp"+(LPON?" on":"")},cv,e("div",{class:"lp-logo"},e("span",{class:"si-tile"},e("img",{src:LG,alt:""})),"iSkala HR"),e("section",{class:"lp-stage"},lamp,hint),card);
+ LPWIRE(wrap,lamp,cord,hint,card);requestAnimationFrame(()=>LPDUST(wrap,cv));
+ return wrap}
 function M(t=""){let n=e("input",{type:"email",name:"email",autocomplete:"email",required:!0,value:t,placeholder:"name@iskala.net",class:"si-in"}),s=e("button",{type:"submit",class:"btn primary wide si-btn"},"Send me a code"),
  note=e("div",{class:"si-note"},"Only iSkala work emails can sign in. Trouble? Contact HR."),
  r=e("form",{class:"stack",style:"gap:18px"},m("Work email",n),s,note);
